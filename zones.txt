@@ -1,0 +1,12 @@
+# MiniMail Zone File
+# Format: <name> <type> <ttl> <value...>
+# Note: Container IPs must match docker-compose.yml
+
+a.test      MX  30  10 mail.a.test
+mail.a.test A   30  10.0.0.2
+
+b.test      MX  30  10 mail.b.test
+mail.b.test A   30  10.0.0.3
+
+c.test      MX  30  10 mail.c.test
+mail.c.test A   30  10.0.0.4
