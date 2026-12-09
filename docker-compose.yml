@@ -1,0 +1,100 @@
+services:
+  nameserver:
+    build:
+      context: .
+      dockerfile: nameserver/Dockerfile
+    container_name: minimail-nameserver
+    environment:
+      ZONE_FILE: /app/zones.txt
+      DNS_PORT: "53"
+    volumes:
+      - ./zones.txt:/app/zones.txt:ro
+    networks:
+      mail:
+        ipv4_address: 10.0.0.10
+
+  mail-a:
+    build:
+      context: .
+      dockerfile: mailserver/Dockerfile
+    container_name: minimail-mail-a
+    depends_on:
+      - nameserver
+    environment:
+      DOMAIN: a.test
+      NAME_SERVER: 10.0.0.10
+      DATA_DIR: /data
+      PORT: "2525"
+    volumes:
+      - mail_a_data:/data
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "25251:2525"
+    networks:
+      mail:
+        ipv4_address: 10.0.0.2
+
+  mail-b:
+    build:
+      context: .
+      dockerfile: mailserver/Dockerfile
+    container_name: minimail-mail-b
+    depends_on:
+      - nameserver
+    environment:
+      DOMAIN: b.test
+      NAME_SERVER: 10.0.0.10
+      DATA_DIR: /data
+      PORT: "2525"
+    volumes:
+      - mail_b_data:/data
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "25252:2525"
+    networks:
+      mail:
+        ipv4_address: 10.0.0.3
+
+  reference:
+    image: minimail-reference:1.0
+    container_name: minimail-reference
+    depends_on:
+      - nameserver
+    environment:
+      DOMAIN: c.test
+      NAME_SERVER: 10.0.0.10
+      ACCOUNTS: "carol:carol-pass,dave:dave-pass"
+    volumes:
+      - reference_data:/data
+    ports:
+      - "25253:2525"
+    networks:
+      mail:
+        ipv4_address: 10.0.0.4
+
+  # Optional CLI container for running client inside the Docker network:
+  # docker compose run --rm client --host 10.0.0.2 --port 2525
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    profiles:
+      - cli
+    stdin_open: true
+    tty: true
+    networks:
+      - mail
+
+networks:
+  mail:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.0.0/24
+
+volumes:
+  mail_a_data:
+  mail_b_data:
+  reference_data:
