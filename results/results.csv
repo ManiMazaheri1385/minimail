@@ -1,0 +1,6 @@
+file_bytes,duration_seconds,result
+1048576,0.0216,success
+1048576,0.4067,success
+1048576,0.4468,success
+1048576,0.9287,success
+1048576,0.0,failed
